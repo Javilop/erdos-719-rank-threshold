@@ -1,0 +1,17 @@
+Mask: lower k*p, upper k^4*w4 1.272018856 3.461852726
+Near: maximum coin, loss, gain 0.979870818 0.057822050 1.004857041
+Far: maximum coin, loss, gain 0.893329521 0.156276274 1.011342268
+Cost: initial, integral, total 0.001373122 0.264672325 0.266069670
+PASS. All comparisons used integers or rational numbers.
+10 blocks, checked two colour levels
+All 1024 five-point sign assignments and alternating tests passed
+1599 private comparisons
+1089 owner comparisons
+PASS. Direct decimal cross-check at 70 digits.
+Rejected: odd prime
+Rejected: single face
+Rejected: four faces
+Rejected: coin bound
+Rejected: loss bound
+Rejected: independence
+Rejected: final saving

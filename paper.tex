@@ -1,0 +1,746 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[left=28mm,right=28mm,top=24mm,bottom=24mm,headheight=16pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr}
+\usepackage{fontspec,tikz}
+\setmainfont{texgyrepagella-regular.otf}[BoldFont=texgyrepagella-bold.otf,ItalicFont=texgyrepagella-italic.otf,BoldItalicFont=texgyrepagella-bolditalic.otf]
+\usepackage{unicode-math}
+\setmathfont{texgyrepagella-math.otf}
+\definecolor{ink}{HTML}{182E42}
+\definecolor{sea}{HTML}{006355}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea,citecolor=sea]{hyperref}
+\hypersetup{pdftitle={The Erdős–Sauer decomposition bound from rank 262143},pdfauthor={Javi Lopez}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+\linespread{1.14}
+\setlength{\emergencystretch}{2em}
+\newcommand{\repo}{\href{https://github.com/Javilop/erdos-719-rank-threshold}{\texttt{github.com/Javilop/erdos-719-rank-threshold}}}
+\newcommand{\heading}[1]{\par\noindent{\color{sea}\bfseries #1}\enspace}
+\newcommand{\sect}[2]{\par\medskip{\color{sea}\large\bfseries #1\quad #2}\par\nopagebreak\smallskip}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{sea}\textsc{Erdős Problem 719}}
+\fancyhead[R]{\small\color{ink}A numerical rank threshold}
+\fancyfoot[L]{\small\color{ink}Javi Lopez\quad /\quad 18 December 2026}
+\fancyfoot[R]{\small\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\clubpenalty=10000\widowpenalty=10000\raggedbottom
+\newcommand{\ex}{\operatorname{ex}}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\F}{\mathcal F}
+\newcommand{\BB}{\mathcal B}
+\newcommand{\hole}{\mathcal D}
+\newcommand{\db}[2]{\binom{#1}{#2}}
+\newcommand{\ol}{\mathbin{\backslash}}
+\newcommand{\K}{K_{r+1}^{(r)}}
+\newcommand{\pp}{\mathcal P}
+\newcommand{\Kf}{K_4}
+\newcommand{\M}{\mathcal M}
+\newcommand{\J}{\mathcal J}
+\newcommand{\om}{\mathbin{\backslash}}
+\newcommand{\newsec}[2]{\newpage\sect{#1}{#2}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\bd}{\partial}
+\newcommand{\FF}{\mathbb F}
+\newcommand{\ord}{\mathcal O}
+\newcommand{\keep}{\mathcal A}
+\newcommand{\expct}{\operatorname{E}}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\dd}{\,\mathrm d}
+\begin{document}
+{\fontsize{21}{26}\selectfont\bfseries\color{ink}
+The Erdős--Sauer decomposition bound\\from rank 262143\par}
+\vspace{2mm}
+{\large Javi Lopez}\hfill 18 December 2026\par
+\medskip
+\heading{Abstract}
+For $k\ge 2^{18}$, every finite family of $k$-sets has a cover by
+at most $(k-1)\nu$ faces of size $k-1$, where $\nu$ is the maximum
+size of a packing with no shared face. In particular the
+Erdős--Sauer decomposition bound holds for every $n$ and
+$r\ge262143$. The earlier explicit sufficient condition was
+$r+1\ge 2^{1024}$. We give a numerical proof using a random family
+with at most four marked faces per set. Small Turán constructions
+on the zero coordinates of a representation supply the density.
+A joint estimate for four marks controls the cost of the sample.
+
+\sect{1}{The result}
+Let $\F$ be a finite family of distinct $k$-sets. A \emph{face} has
+size $k-1$. Two members \emph{touch} if they have a common face,
+and \emph{avoid} each other otherwise. A packing consists of members
+that pairwise avoid each other. Write $\nu$ for its maximum size
+and $\tau$ for the least size of a set of faces covering every member
+by inclusion.
+
+\heading{Theorem 1}
+If $k\ge 2^{18}$, then $\tau\le(k-1)\nu$.
+
+\heading{Corollary 2}
+Let $G$ be a simple $r$-uniform hypergraph on $n$ vertices,
+$r\ge 2^{18}-1$. There is an edge partition of $G$ into single
+edges and copies of $\K$ with at most $\ex_r(n,\K)$ parts.
+
+\begin{proof}
+Take $k=r+1$ and let $\F$ be the vertex sets of the copies of
+$\K$ in $G$. Removing a minimum cover leaves a hypergraph with no
+such copy, so $|E(G)|-\tau\le \ex_r(n,\K)$. Using a maximum packing
+and leaving the remaining edges single gives $|E(G)|-r\nu$ parts.
+\end{proof}
+
+This proves a range of Erdős Problem~719~\cite{bloom,er}. The
+cover inequality is related to the conjecture of Aharoni and
+Zerbib~\cite{az}. For these values of $k$ the bound here is
+weaker than their conjectured factor.
+
+\newsec{2}{One uniformity and three estimates}
+We use the link reduction of Davis and collaborators~\cite{link}.
+If the assertion of Theorem~1 holds at $k$, it holds at $k+1$.
+Indeed, for a nonempty family of $(k+1)$-sets choose a point $v$
+in a member. Take the link consisting of the $k$-sets $S$ with
+$S+v$ in the family and $v\notin S$. Choose a maximum packing
+in this link, of size $a$. Lift a link cover of size at most
+$(k-1)a$ by adjoining $v$, and take also the $a$ packed link
+members themselves as faces. This covers all members through $v$
+and all those touching the lifted packing. A packing in the
+uncovered remainder can be joined to the lifted one. Induction
+on family size at $k+1$ now proves the claim, including the empty
+case. Here and below $+$ and $-$ on sets adjoin or remove points.
+
+Henceforth
+\[
+               k=2^{18}=262144,\qquad r=k-1.
+\]
+We may assume $\F\ne\varnothing$. Fix a maximum packing $\M$
+of size $m$. Its members are called rows, their $km$ faces are
+\emph{base} faces, and all other faces are \emph{external}.
+For $B\in\F\ol\M$ let $N(B)$ be the rows touching $B$ and
+$b(B)=|N(B)|$. The $b(B)$ base faces in $B$ have distinct
+owners. Maximality gives $b(B)\ge1$.
+
+\heading{Outline}
+Begin with the $km$ base faces. We aim to delete at least $m$ more
+faces than we buy. The following three estimates fit together.
+\begin{enumerate}
+\item Members with $b=1$ either give a direct cover or can be
+protected by reserving fewer than $5m$ base faces.
+\item A random marking selects each eligible base face with probability
+$p=1.27/k$. No $k$-set has more than four marks. For four specified
+faces of a $k$-set the joint probability is at most $3.47/k^4$.
+\item Only members with $2\le b\le4$ then require attention.
+A sampling argument bounds the cost of reservations, external
+purchases and final repairs. Including the first item, this cost
+is less than $0.267m$ in expectation.
+\end{enumerate}
+This leaves more than the required saving in the random case.
+The earlier numerical proof~\cite{log} used many more marks
+and paid for private members after the deletion.
+
+\newsec{3}{Private members can be protected cheaply}
+A member with $b=1$ is \emph{private} to its unique row $U$.
+Call a face of $U$ active if some private member contains it.
+Let $q_U$ count the active faces. Two private members of $U$
+must touch, since otherwise they could replace $U$. If $q_U\ge2$,
+all private members of $U$ therefore have the same added point,
+called the tip. Indeed different omissions force equal tips,
+and every omission can be compared with a different one. In
+particular each active face then has just one private member.
+
+\heading{Lemma 3}
+Either $\tau\le(k-1)m$ or $\sum_{U\in\M}q_U<5m$.
+
+\begin{proof}
+Call $U$ rich when $q_U\ge4$. We first rule out a member $B$
+with $b(B)\ge2$ all of whose base faces are active faces of rich
+rows. Index its owners by the omissions in $B$, writing
+$U_i=B-i+x_i$. The $x_i$ are distinct points outside $B$,
+since equal added points give touching rows. The tip $y_i$ of
+$U_i$ is also outside $B$. Indeed the only other possibility is
+$y_i=i$, in which case activity of $B-i$ would make $B$ private.
+
+For each $i$ there are at least three choices of $d_i\in B-i$
+with $U_i-d_i$ active. The corresponding private member
+\[
+                P_i=(B\ol\{i,d_i\})\cup\{x_i,y_i\}
+\]
+avoids $B$. If $y_i=x_j$ then $d_i\ne j$, since otherwise
+$P_i$ touches $U_j$. Counting common points, two choices $P_i,P_j$
+can touch only in the following cases:
+\[
+ \begin{array}{ll}
+ y_i=y_j,& d_i=j,\ d_j=i,\\
+ y_i=x_j,\ y_j=x_i,& d_i=d_j .
+ \end{array}
+\]
+In fact one shared outside point requires equal omitted pairs,
+which rules out a single cross equality $y_i=x_j$ or $y_j=x_i$.
+Two shared outside points require the omitted pairs to intersect.
+
+Preselect different directions in each pair in the second line.
+These pairs are disjoint and at most one preselected index occurs
+in any class of equal tips, by distinctness of the $x_j$. In each
+such class forbid the other indices to point at the preselected
+one, if present. Each remaining index $i$ still has at least two
+choices of the unordered pair $\{i,d_i\}$. Each pair occurs at
+most twice. Hall's theorem gives distinct choices within the
+class, ruling out the first line. Thus all the $P_i$ together
+with $B$ replace the owners, a contradiction.
+
+Delete the active faces on every rich row, retaining one face if
+all are active. Members with $b\ge2$ remain covered. On each
+rich row pair the exposed private members, paying a common face
+per pair and one face for a singleton. Deleting $t$ such faces saves $t-\lceil t/2\rceil$. Hence we save at least $(q_U-3)/2$ per row, including those left unchanged.
+Summing gives the lemma.
+\end{proof}
+
+\newsec{4}{A small Turán problem inside the marking}
+We need a random family of accepted subsets of a finite label
+set. Its law uses independent data on the labels and on some
+of their subsets. For a fixed $z$-set let $h_z$ be its probability
+of acceptance. We use
+\[
+  (h_0,\ldots,h_6)=\left(1,1,\frac12,\frac{5}{18}\cdot\frac{37}{36},
+                             \frac14,\frac1{16},\frac1{32}\right),
+     \qquad h_z=0\quad(z>6).
+\]
+Two properties matter. Among the $z$-subsets of any $(z+1)$-set
+at most two are accepted. Tests on disjoint label sets are
+independent. Use fresh random data at each size.
+
+\heading{Sizes zero through two}
+Accept the empty set and singletons. Give each label an
+independent fair bit and accept pairs with different bits.
+
+\heading{Triples}
+Use two levels of the six-point construction of Frankl and
+Füredi~\cite{ff}. On $\{\infty\}\cup\mathbb Z/5\mathbb Z$ take
+the ten triples
+\[
+        \{\infty,i,i+1\},\qquad \{i,i+1,i+3\}\qquad(i\bmod 5).
+\]
+Each pair occurs twice and each point five times, so every
+four points span two triples by counting the two omitted points.
+Give each label two independent uniform colours on the six points,
+independently across labels. Test the first colours for a triple
+of the design. If all three colours are equal, test the second
+colours instead. The extra chance is $(1/36)(5/18)$. On four
+labels with a repeated first colour, either all agree and we
+use the second test, three agree and at most one triple can pass,
+or at most two triples have three different colours.
+
+\heading{Four labels}
+Use the tournament construction~\cite{gs}. Give the unordered
+pairs independent fair signs and extend skew-symmetrically as
+$e_{ab}=-e_{ba}$. For four labels in any order test
+\[
+       |e_{12}e_{34}-e_{13}e_{24}+e_{14}e_{23}|=3 .
+\]
+Changing the order or reversing all signs at one label preserves
+the test. Switch signs to make one row positive. On the other
+three points we now require a directed cycle, of probability
+$1/4$. Three passing quadruples on five labels would have two
+labels in common. Make the row of one positive. At the other,
+the signs toward the remaining three would have to be pairwise
+different. This is impossible.
+
+\newsec{5}{A line with at most two points of interest}
+\heading{Sizes five and six in Section 4}
+For $z=5,6$ give each $(z-1)$-set an independent fair sign.
+Order the labels. On a $z$-set require that the signs obtained
+by deleting one label in order alternate. This has probability
+$2^{1-z}$. Number the points of a $(z+1)$-set from zero. If
+deletions $i<j$ both pass, their alternating strings with first
+signs $s_i,s_j$ agree on the shared set. Thus
+$s_i(-1)^{j-1}=s_j(-1)^i$, so $(-1)^i s_i$ and $(-1)^j s_j$
+are opposite. Three passing deletions are impossible.
+
+\heading{Lemma 4}
+On any ground set of size at least $k$ there is a random marking
+of $r$-sets with marginal probability $p=1.27/k$ and at most four
+marks on each $k$-set. For $b=2,3,4$ the probability of marking
+$b$ specified faces of a $k$-set is at most $w_b$, where
+\[
+             w_2=4/k^2,\qquad w_3=8/k^3,\qquad w_4=3.47/k^4 .
+\]
+
+\heading{Construction}
+We refine the affine version~\cite{log} of the method of
+Pikhurko, Yang and Zhu~\cite{pyz}. Instead of discarding a
+representation with too many zero coordinates, test its zero set
+using Section~4. Use $N=100r^2$ labels and $q=107021$, prime
+by trial division. Assign each ground point an independent
+uniform label. Independently for each label $i$ sample uniform
+vectors $X_i\in\FF_q^r$, $Y_i\in\FF_q^3$, all independent.
+Choose independent uniform $a\in\FF_q^r$ and $e\in\FF_q$ common
+to all tests. Fix a nonsquare $c\in\FF_q$ and set
+\[
+                     H(u,v,w)=u^2-cv^2-w .
+\]
+Give a preliminary mark to a face precisely when its labels are
+distinct and their set $A$ passes all the following tests.
+\begin{enumerate}
+\item The $X_i$ with $i\in A$ form a basis. For the linear
+map $f_A$ defined by $f_A(X_i)=Y_i$ on that basis, require
+$Y_j\ne f_A(X_j)$ at every label $j\notin A$.
+\item The labels of the zero coordinates of $a$ in this basis
+are accepted by one common independent draw of Section~4.
+\item $H(f_A(a))=e$.
+\end{enumerate}
+
+\newsec{6}{The cap and the marginal}
+On a $k$-set with repeated labels only the two omissions of a
+single repeated pair can give marked faces. In the case of
+distinct labels identify the points with their labels. Suppose
+$A$ has a preliminary mark and the remaining point is $j$.
+Represent $a$ on these $k$ columns. Every representation is
+determined by its coefficient $b$ at $j$, the other coefficients
+being the representation of $a-bX_j$ on $A$. Its lift under the
+columns $Y$ is
+\[
+                 f_A(a)+b\big(Y_j-f_A(X_j)\big).
+\]
+The direction is nonzero. The level $H=e$ cuts this line at
+most twice. In a nonvertical direction the quadratic coefficient
+is nonzero by the nonsquare choice, and in a vertical direction
+the linear coefficient is nonzero.
+
+For each of those at most two values of $b$, let $Z$ be the set
+of zero coefficients among all $k$ labels. A marked face giving
+that representation must omit some $i\in Z$ and pass the test
+on $Z-i$. At most two such omissions pass, by Section~4. This
+proves the cap of four.
+
+\heading{Numerical bounds}
+For $D\sim\operatorname{Bin}(n,1/q)$ put
+\[
+     g(n,j)=\E\big[h_D\,{\bf1}_{D\ge j}\big]
+           =\sum_{d=j}^6 h_d \binom nd q^{-d}(1-1/q)^{n-d}.
+\]
+The probability of a preliminary mark is at least
+\[
+   \left(1-\frac{\binom r2}{N}\right)
+   \left(1-\frac1{q-1}-\frac N{q^3}\right)
+   \frac{g(r,0)}q > \frac{1.272}{k}.                     \tag{1}
+\]
+Indeed the first loss bounds label collisions. For the basis
+test each nonzero coefficient vector has probability $q^{-r}$
+of mapping to zero, and singularity gives at least $q-1$ such
+vectors. For each unused label its independent lift matches
+the prescribed value with probability $q^{-3}$. Conditional on
+the first test, the coordinates of $a$ are independent uniform
+scalars. Finally $e$ is uniform.
+
+Thin the marks independently to marginal $p$ and apply an
+independent uniform permutation of the ground set. Conditional
+on a chosen face being marked, at most three of the other $r$
+faces on a fixed $k$-set are marked, exchangeably. The two
+bounds $3p/r$ and $3p/\binom r2$ give $w_2$ and $w_3$.
+
+\newsec{7}{Why simultaneous marks cost less}
+The preceding exchangeability argument would give a coefficient
+slightly above $7.62$ for $w_4$. We need the following stronger
+estimate. Write $T$ for the number of preliminary marks on a
+fixed $k$-set. We claim
+\[
+       \Prb(T=4)\le
+       \frac{k(k-1)}{8q^2}\left(g(r-1,1)^2+\frac{r-1}{q^2}\right).
+                                                               \tag{2}
+\]
+
+We can restrict to distinct labels and condition on their
+values. Four marks require two distinct representations of $a$
+with two omissions each. Each corresponding face then has at
+least one zero in its own coordinates. Of the ordered pairs of
+faces, eight go between the two representations.
+
+Fix one ordered pair $A=S+i$, $A'=S+j$ with $|S|=r-1$.
+Condition on the first basis $X_A$, and write $C$ for the
+coordinates of $a$ and $D$ for those of $X_j$ in this basis.
+These are independent uniform vectors. For the second basis
+and two distinct representations we must have
+$D_i\ne0$ and $C_i\ne0$. Given their nonzero values, the two
+lists of coordinates on $S$ are
+\[
+                   C_S,\qquad C_S-(C_i/D_i)D_S .
+\]
+They are independent and uniform. The remaining coordinate
+in each basis is nonzero. Thus, except for a probability at most
+$(r-1)/q^2$ of intersecting zero sets, the two acceptance tests
+use disjoint randomness. More precisely, conditional on disjoint
+zero sets of positive sizes $u,v$ their joint probability is
+$h_u h_v$. Dropping disjointness in the sum of these products
+bounds this part by $g(r-1,1)^2$.
+
+For each ordered pair under consideration the coefficient vectors, padded to length $k$, are
+linearly independent, as each has a nonzero entry where the
+other omits a label. Conditional on the coefficients, their
+images under the independent $Y$ columns are independent uniform
+vectors. The level probability is therefore $q^{-2}$, since
+$H$ is uniform on a uniform input. Here we may drop the tests
+on unused labels for an upper bound. Summing over ordered pairs
+gives (2).
+
+After thinning and permutation, four specified faces have
+probability at most the right side of (2) divided by $\binom k4$.
+This is less than $3.47/k^4$. For (1) and (2) one may replace
+$(1-1/q)^a$ by its binomial sum through degree 19 for a lower
+bound or degree 20 for an upper bound, by Bonferroni. This
+proves Lemma~4.\hfill$\square$
+
+\newsec{8}{An average degree estimate}
+We recall Shearer's bound~\cite{shearer}, with a proof to make
+the numerical constants transparent. Define
+\[
+ f(t)=\int_0^1\frac{1-u}{1-u+tu}\dd u
+     =\frac{t\log t-t+1}{(t-1)^2},\qquad f(0)=1,\quad f(1)=1/2,
+\]
+with the displayed values at the removable singularities.
+The integral shows that $f$ is decreasing and convex. Direct
+differentiation gives
+\[
+                    (t+1)f(t)+(t^2-t)f'(t)=1
+                    \qquad(t>0).                             \tag{3}
+\]
+
+\heading{Lemma 5}
+A triangle-free graph on $v>0$ vertices with degree sum $e$
+has an independent set of size at least $v f(e/v)$.
+
+\begin{proof}
+Induct on $v$, taking the bound for the empty graph as zero.
+Write $d=e/v$. If $d=0$ take every vertex. Otherwise choose a
+uniform vertex $w$, use it and delete it with its neighbours.
+The remaining graph has expected order $v-1-d$. The neighbours
+of $w$ are independent, so the number of edges removed is the
+sum of their degrees. Thus the expected remaining degree sum
+is $e-2\sum_x\deg(x)^2/v\le e-2d^2$.
+
+For any remaining order $v'$ and degree sum $e'$, the induction
+bound is at least the tangent expression
+\[
+                  v' f(d)+(e'-dv')f'(d).
+\]
+This also holds for an empty remainder. Taking expectations,
+using $f'(d)\le0$ and adding $w$, we obtain at least
+\[
+  1+(v-1-d)f(d)+(d-d^2)f'(d)=v f(d)
+\]
+by (3). The maximum is at least this average.
+\end{proof}
+
+We will apply the same tangent argument to a random triangle-free
+graph. If $\E v\ge zM$ and $\E e\le dM$ for positive $z,d,M$,
+then its expected independence number is at least
+\[
+                            zM f(d/z).
+\]
+Indeed use the tangent at $d/z$. The coefficient of $v$ is
+positive and that of $e$ is negative. No independence of graph
+edges is assumed in this estimate.
+
+\newsec{9}{A weighted degree lemma}
+Let $\BB$ be any collection of members with $2\le b\le4$.
+Use the weights $w_b$ of Lemma~4 and put
+\[
+    W=\sum_{B\in\BB} w_{b(B)},\qquad
+    x=\frac Wm,\qquad
+    D(f)=\sum_{B\in\BB:\,f\subset B}w_{b(B)}.
+\]
+Use either line of this table when $x^{1/3}\ge a$ for that line.
+The parameters are rational numbers.
+\[
+ \begin{array}{c|rrrrrr}
+           &a&A&C&L&\gamma&z\\\hline
+ \text{I}  &0.4&13&900&42&0.056&0.94\\
+ \text{II} &12 &5 &64 &22&0.042&0.84
+ \end{array}                                                    \tag{4}
+\]
+
+\heading{Lemma 6}
+For an applicable line of (4), some base face satisfies
+$D(f)>x/C$ or some external face satisfies $D(f)>Lx^{4/3}$.
+
+\begin{proof}
+Suppose both weak upper bounds hold. Sample rows independently
+with probability $s=\gamma/(k x^{1/3})$, calling the sample
+$\mathcal S$. Select $B\in\BB$ if all its owners are sampled
+and a separate independent coin succeeds with probability
+\[
+                 \frac{A w_{b(B)}}{x s^{b(B)-1}}.
+\]
+These probabilities for $b=2,3,4$ are bounded respectively by
+\[
+    \frac{4A}{k\gamma a^2},\quad
+    \frac{8A}{k\gamma^2a},\quad
+    \frac{3.47A}{k\gamma^3},
+\]
+all below one in both lines. The selection probability of $B$ is
+$\pi_B=As w_{b(B)}/x$. The expected number selected is $Asm$.
+
+Form the graph on selected members with touching as adjacency.
+An edge is shared if its ends have at least one common owner.
+Delete one endpoint of every shared edge and one vertex of every
+triangle containing no shared edge. All deletions are prescribed
+on the initial graph, taking their union. The remaining graph
+is triangle-free. We bound the expected number of deletions
+relative to $Asm$, and the degree sum separately.
+
+\newsec{10}{The loss from shared owners}
+Set $H_0=4A/(k^2 x)$. Given selection of $B$, the conditional
+probability of selecting another member $B'$ with exactly $j$
+common owners is $\pi_{B'}/s^j$. This uses the separate coins.
+For $j=1$ the probability is at most $H_0$.
+
+\heading{One common owner}
+Through each base face of $B$ the conditional sum in this class
+is at most $A D(f)/x\le A/C$. For an external face $f$ of $B$
+and a specified owner $U$ of $B$, the intersection $f\cap U$
+has size $k-2$. An extension of $f$ touching $U$ must add one
+of the two points in $U\ol f$, one of which gives $B$ itself.
+There are at most $4k$ possibilities for $B'$ of this type.
+Dividing by two to count edges, the expected relative cost is
+at most
+\[
+                          2A/C+2kH_0 .
+\]
+
+\heading{Two common owners}
+Write the owners of $B$ as $U_i=B-i+x_i$, with all $x_i$
+distinct. A neighbour $B'=B-h+y$ can touch $U_i$ only when
+$h=i$ or $y=x_i$. Thus there are never more than two common
+owners. There are at most $b(B)(b(B)-1)$ neighbours sharing two,
+arising by choosing $h=i$ and $y=x_j$, $i\ne j$.
+
+Write $J=H_0/s$. For selection given two common owners the
+upper bound is $J$ when $b(B')=2$, and $2J/k$ when $b(B')\ge3$.
+\begin{itemize}
+\item From an end with $b=2$, count edges to another such end
+with factor $1/2$ and mixed edges with factor one. The conditional
+charge is at most $J+4J/k$.
+\item From an end with $b\ge3$, count edges to ends with $b\ge3$
+with factor $1/2$. This gives at most $12J/k$.
+\end{itemize}
+A uniform bound on the conditional charge is
+$J(1+12/k)$. Weighting by $\pi_B$ and summing proves the same
+bound on the expected relative cost. This keeps the large
+conditional probability $J$ out of the estimate for large
+owner sets.
+
+\newsec{11}{The remaining edges and triangles}
+For a pair with disjoint sets of owners the selections are
+independent. Their common face, if any, is external. Conditional
+on selection of a fixed member, the sum of probabilities of
+such neighbours through one face is at most
+\[
+        \frac{As}x L x^{4/3}=\frac dk,\qquad d=A\gamma L.
+\]
+Thus the expected degree sum of the remaining graph is at most
+$dAsm$.
+
+If the three owner sets of a triangle are pairwise disjoint, the
+three selections are mutually independent. For a fixed adjacent
+pair $B,B'$ in such a triangle, the third member either contains
+$B\cap B'$ or lies inside $B\cup B'$. Indeed if it omits a
+point of the intersection it must take both points of the
+symmetric difference and every other point of the intersection.
+The first class has probability sum at most $d/k$, and the
+second has at most $k$ candidates of probability at most $sH_0$
+each. Counting ordered triangles and dividing by six gives the
+last term of the relative loss bound
+\[
+ \Delta=\frac{2A}{C}+2kH_0+
+      \frac{H_0}{s}\left(1+\frac{12}k\right)
+      +\frac d6\left(\frac dk+ksH_0\right).
+\]
+All terms are nonincreasing in $x$. Substitution at $x=a^3$
+gives the following strict bounds:
+\[
+ \begin{array}{c|rrr}
+       &d& \text{upper bound for }\Delta& \text{lower bound for }Az f(d/z)\\\hline
+   \text{I} &30.576&0.058&1.004\\
+   \text{II}&4.620&0.157&1.011
+ \end{array}
+\]
+For the last column a rational lower bound for $\log t$, $t>1$,
+is $2\sum_{j=0}^{100} u^{2j+1}/(2j+1)$ with $u=(t-1)/(t+1)$.
+
+In both cases $1-\Delta>z$. The expected order is at least
+$zAsm$, so Lemma~5 gives expected independence number at least
+$Azf(d/z)sm>sm$. Yet any independent set of selected members
+can replace $\mathcal S$ in $\M$, since all their owners
+are in the sample. Its size is at most $|\mathcal S|$, of
+expectation $sm$. This contradiction proves Lemma~6.
+\end{proof}
+
+\newsec{12}{Reserving and buying faces}
+Suppose Lemma~3 gives the second alternative. We will reserve
+some base faces, meaning they are never deleted, and buy some
+external faces. Reserving one base face costs $p$ in expected
+savings, and buying one external face costs one. Divide all costs
+by $m$. Begin with the members having $2\le b\le4$. Whenever a
+face is reserved or bought, remove all members containing it
+from the current collection.
+
+\heading{Truncation}
+Possibly the initial weight is very large. Put $X=10^{24}$.
+Take an inclusion-maximal subcollection with base loads at most
+$X/64$ and external loads at most $22X^{4/3}$. Its weight
+is below $Xm$, by Lemma~6, line II, since the limits would
+also hold with any $x\ge X$ in place of $X$. Choose all faces
+at $99\%$ or more of their limits. Every omitted member uses a
+chosen face, since adding it would break a limit and its weight
+is less than one hundredth of either limit. The current collection
+now has $x<X$. Summing loads in the subcollection, with at most
+four base faces and at most $k$ external ones per member, bounds
+this initial cost by
+\[
+     \frac{100}{99}\left(4\cdot64p+\frac{k}{22\cdot10^8}\right)
+                      <0.001374.                             \tag{5}
+\]
+
+\heading{Descent}
+While $y=x^{1/3}\ge0.4$, apply Lemma~6, using I when $y<12$
+and II otherwise. Choose one face exceeding the indicated
+threshold. Every step removes a member, so this terminates.
+For a decrease from $x$ to $x'$ the normalized cost is at most
+\[
+                   (x-x')\max\left\{\frac{Cp}x,
+                               \frac1{L x^{4/3}}\right\}.
+\]
+Indeed a base face costs $p/m$ and decreases $x$ by more
+than $x/(Cm)$, with the analogous bound for an external face.
+
+At the end we charge the remaining $x$ in full. This will pay
+for all repairs in expectation. To bound both the descent and
+this last charge, we use a decreasing majorant of the rate,
+including at the change of line in (4).
+
+\newsec{13}{Integrating the cost}
+For $0<x\le X$ set $y=x^{1/3}$ and define
+\[
+  \rho(x)=\begin{cases}
+     1 & y<0.4,\\
+     \max(1/(42y),900p)/x & 0.4\le y<12,\\
+     \max(1/(22y),64p)/x & 12\le y\le 10^8 .
+  \end{cases}
+\]
+This is the rate in Section~12 extended by one at the lower end.
+It is nonincreasing in $x$. At $12$ the left coefficient is
+$900p>1/(22\cdot12)>64p$. At $0.4$ the rate is below one.
+Each step from $x$ to $x'$ therefore costs at most
+\[
+                 (x-x')\rho(x)\le\int_{x'}^x\rho(u)\dd u .
+\]
+This also pays for steps crossing a boundary. The last interval
+down to zero pays exactly the residual $x$.
+
+Here are convenient upper bounds to integrate. They follow
+by checking the two terms in each maximum at the endpoints
+after multiplying by $x$ or by $x^{4/3}$ as appropriate.
+\[
+ \begin{array}{c|c}
+       \text{range of } y & \text{upper bound on }\rho(x)\\ \hline
+     (0,0.4)  & 1\\
+     {}[0.4,5)  & 1/(42x^{4/3})\\
+     {}[5,12)   & 0.0048/x\\
+     {}[12,140) & 1/(22x^{4/3})\\
+     {}[140,10^8] & 0.000325/x
+ \end{array}
+\]
+
+The table bounds the total integral by
+\[
+ \begin{aligned}
+ &0.4^3+\frac3{42}\left(\frac1{0.4}-\frac15\right)
+      +0.0048\cdot2.64\\
+ &\quad+\frac3{22}\left(\frac1{12}-\frac1{140}\right)
+      +0.000325\cdot41 <0.264673 .
+ \end{aligned}
+\]
+Here $3\log(12/5)<2.64$ and $3\log(10^8/140)<41$.
+To see these bounds one may sum the exponential series through
+terms 14 and 65, respectively.
+
+\newsec{14}{Completing the proof}
+Start with all base faces and the bought external faces. In
+addition to the reservations already made, protect every active
+base face from deletion. Delete all marked base faces except the
+reserved and protected ones, with the law in Lemma~4.
+
+Every row keeps a face since $k>4$. The private members remain
+covered. Members with at least five owners also remain covered.
+Among members with $2\le b\le4$ those removed during Section~12
+have a guaranteed face. Each remaining member has probability
+at most $w_b$ of being uncovered. Add one of its faces if
+necessary. Thus their expected repair cost divided by $m$ is
+at most the final value of $x$, as charged in Section~13.
+
+Writing $R$ for the number of reservations in Section~12, the
+expected number of deletions is at least $p(km-R-5m)$ by
+Lemma~3. The expected final number of faces divided by $m$ is
+therefore at most
+\[
+         k-1.27+5p+0.001374+0.264673 < k-1 .
+\]
+This gives a cover as required. The direct alternative in Lemma~3
+and the link argument of Section~2 prove Theorem~1 in full.
+\hfill$\square$
+
+\heading{Context and checks}
+The sampling method builds on Martini~\cite{nm} and the
+all-orders proof~\cite{log}. The private-member observation
+is used in earlier work of Yu and of Davis and collaborators
+\cite{davis,yu}. Here the exchanges in Section~3 are made
+simultaneously. The marking argument uses a fixed local cap.
+For the distinct regime of growing caps see also Davis and
+collaborators~\cite{growth}. We thank Erdős Problem a Day for suggesting a smaller numerical threshold after reviewing the earlier large-rank result.
+
+The repository contains this article, its source, exact rational
+checks of the inequalities, independent numerical comparisons,
+tests on the finite patterns and instructions for reproducing them.
+\begin{center}
+\repo
+\end{center}
+The checks address specific parts of the written argument.
+
+\heading{AI use}
+Javi Lopez directed the work and used OpenAI Codex (GPT-6)
+extensively in developing the argument, searching the literature,
+checking the proof, writing the code and preparing the article.
+
+\newpage
+\begingroup\small\raggedright
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3.4pt}
+\bibitem{az} R. Aharoni and S. Zerbib.
+\href{https://arxiv.org/abs/1611.07497}{A generalization of Tuza's conjecture}.
+arXiv:1611.07497.
+\bibitem{bloom} T. F. Bloom (ed.).
+\href{https://www.erdosproblems.com/719}{Erdős Problems, problem 719}.
+\bibitem{link} C. Davis and contributors.
+\href{https://github.com/1337isnot1337/solved-conjectures/blob/9a18b679ae4035ffba65a6470a998b47b4fe9e46/research/erdos-719-clique-decomposition/LINK-REDUCTION.md}{A link reduction and necessary conditions for Erdős--Sauer}, 12 December 2026.
+\bibitem{davis} C. Davis and contributors.
+\href{https://github.com/1337isnot1337/solved-conjectures/blob/f52a94a8521f3c746e514e5f06e9d9279bb65230/docs/research-results/erdos-sauer-multiplicity/MULTIPLICITY.md}{The Erdős--Sauer bound at multiplicity three and up to order $r\log r$}.
+Research note, revision \texttt{f52a94a}, 12 December 2026.
+\bibitem{growth} C. Davis and contributors. \href{https://itsdavis.com/solved-conjectures/results/turan-growing-facets/proof/}{The sharp density when the number of forbidden facets grows}. Research note, accessed 18 December 2026.
+\bibitem{er} P. Erdős.
+\href{https://users.renyi.hu/~p_erdos/1981-16.pdf\#page=8}{On the combinatorial problems which I would most like to see solved}.
+Combinatorica \textbf{1} (1981), 25--42, Section IV.3.
+\bibitem{ff} P. Frankl and Z. Füredi. An exact result for 3-graphs. Discrete Mathematics \textbf{50} (1984), 323--328.
+\bibitem{gs} K. Gunderson and J. Semeraro.
+\href{https://arxiv.org/abs/1509.03268}{Tournaments, 4-uniform hypergraphs, and an exact extremal result}. arXiv:1509.03268.
+\bibitem{log} J. Lopez.
+\href{https://github.com/Javilop/erdos-719-large-rank/blob/126dbd6f2eb681180f7837d8fc80ca2bd547385a/logarithm.pdf}{A logarithmic saving for integral face covers}. 17 December 2026.
+\bibitem{nm} N. F. Martini.
+\href{https://github.com/rolottr/erdos-719/blob/e6dda6c2b6960567b26aa18ad6a0250e4d92fa12/Erdos719/SharperCubic.lean}{Cubic and quartic ranges for the Erdős--Sauer decomposition problem}.
+Erdős Problem 719, version 2.3.0 preview, revision
+\texttt{e6dda6c}, 17 December 2026. See in particular
+\texttt{tripleSample}, \texttt{tripleStep} and \texttt{tripleReduce}.
+\bibitem{pyz} O. Pikhurko, J. Yang and X. Zhu.
+\href{https://arxiv.org/abs/2610.11757}{Turán densities of hypergraph augmentations}.
+arXiv:2610.11757v2, 22 October 2026, Section~3.
+\bibitem{shearer} J. B. Shearer. \href{https://doi.org/10.1016/0012-365X(83)90273-X}{A note on the independence number of triangle-free graphs}. Discrete Mathematics \textbf{46} (1983), 83--87.
+\bibitem{yu} Y. Yu.
+\href{https://zenodo.org/records/24766617}{Erdős Problem 719 holds when each edge lies in $\le 1+\lfloor r/2\rfloor$ copies of $K_{r+1}^r$}.
+Zenodo 24766617, 3 December 2026.
+\end{thebibliography}
+\endgroup
+\end{document}
